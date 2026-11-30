@@ -535,9 +535,10 @@ def entry_list(entries, summaries, none):
             esc(entry["title"]))
         also = ['<a href="%s">%s</a>' % (href(entry[field]), field.capitalize())
                 for field in ("video", "slides") if field in entry]
-        if entry.get("kind") == "talk":
-            # A talk names its conference on a line of its own, with
-            # its recording and its slides after it.
+        if entry.get("kind") in MEDIA:
+            # An entry of the Media page names its conference or its
+            # publisher on a line of its own, with the recording and
+            # the slides of a talk after it.
             where = [esc(entry["source"])] if "source" in entry else []
             if where or also:
                 row += '\n<p class="where">%s</p>' % " · ".join(where + also)
