@@ -20,6 +20,7 @@ import re
 import shutil
 import struct
 import sys
+import zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -68,6 +69,12 @@ PALETTE = [
     ("line", "Line", "Rules and borders"),
 ]
 DOCS_CSS = "Documentation/_themes/shirudo/static/shirudo.css"
+
+# The image that a chat or a social network shows with a link to the
+# site, and the logo on it: the one for dark backgrounds, which the
+# build puts on the background of the dark theme.
+CARD = "card.png"
+CARD_LOGO = "Documentation/logos/shirudo-horizontal-for-dark-back.png"
 
 # The kinds of entry in content/media: the list on the Media page that
 # each kind goes into, and what the page says while that list is empty.
@@ -399,6 +406,9 @@ class Site:
     def __init__(self, shirudo, out):
         self.shirudo, self.out = shirudo, out
         self.layout = (HERE / "layout.html").read_text(encoding="utf-8")
+        # The width and the height of the image of a link preview, which
+        # build_card() writes before any page.
+        self.card = None
 
     def write(self, path, title, content, description, head_title=None):
         """Put content into the layout and write it as the page path."""
@@ -407,8 +417,12 @@ class Site:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(fill(self.layout, {
             "head_title": esc(head_title or title + " · shirudo"),
+            "title": esc(title, quote=True),
             "description": esc(description, quote=True),
             "canonical": SITE + ("" if path == "index.html" else path),
+            "card": SITE + CARD,
+            "card_width": str(self.card[0]),
+            "card_height": str(self.card[1]),
             "root": root,
             "home": root or "./",
             "content": content.strip(),
@@ -588,12 +602,77 @@ def svg_size(path):
     return float(m.group(1)), float(m.group(2))
 
 
+PNG = b"\x89PNG\r\n\x1a\n"
+
+
 def png_size(path):
     with open(path, "rb") as file:
         head = file.read(24)
-    if head[:8] != b"\x89PNG\r\n\x1a\n":
+    if head[:8] != PNG:
         die("%s: not a PNG file" % path)
     return struct.unpack(">II", head[16:24])
+
+
+def png_rows(path):
+    """The width and the height of a PNG file and its rows of pixels,
+    four bytes a pixel: red, green, blue and opacity.
+
+    This reads the kind of PNG file that the logos are, with eight bits
+    for each of the four and without interlacing."""
+    data = path.read_bytes()
+    if data[:8] != PNG:
+        die("%s: not a PNG file" % path)
+    at, head, packed = 8, None, b""
+    while at < len(data):
+        size, kind = struct.unpack(">I4s", data[at:at + 8])
+        body = data[at + 8:at + 8 + size]
+        if kind == b"IHDR":
+            head = struct.unpack(">IIBBBBB", body)
+        elif kind == b"IDAT":
+            packed += body
+        at += size + 12
+    if head is None or head[2:] != (8, 6, 0, 0, 0):
+        die("%s: not an RGBA PNG file of 8 bits a channel without "
+            "interlacing" % path)
+    width, height = head[:2]
+    stride = 4 * width
+    raw = zlib.decompress(packed)
+    if len(raw) != height * (stride + 1):
+        die("%s: the pixels do not fill %d rows of %d" % (path, height, width))
+
+    # A row is stored as its difference from a guess, and starts with
+    # the byte that says which: nothing, the pixel to the left (a), the
+    # one above (b), the mean of the two, or whichever of a, b and the
+    # pixel above left (c) is nearest to a + b - c. Four bytes of zero
+    # before a row are the pixel to the left of its first.
+    rows, above = [], bytearray(4 + stride)
+    for y in range(height):
+        at = y * (stride + 1)
+        guess, row = raw[at], bytearray(4) + raw[at + 1:at + 1 + stride]
+        if guess == 1:
+            for i in range(4, len(row)):
+                row[i] = (row[i] + row[i - 4]) & 255
+        elif guess == 2:
+            row = bytearray((x + b) & 255 for x, b in zip(row, above))
+        elif guess == 3:
+            for i in range(4, len(row)):
+                row[i] = (row[i] + (row[i - 4] + above[i]) // 2) & 255
+        elif guess == 4:
+            for i in range(4, len(row)):
+                a, b, c = row[i - 4], above[i], above[i - 4]
+                da, db, dc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                row[i] = (row[i] + (a if da <= db and da <= dc else
+                                    b if db <= dc else c)) & 255
+        elif guess:
+            die("%s: row %d has the unknown filter %d" % (path, y, guess))
+        rows.append(row[4:])
+        above = row
+    return width, height, rows
+
+
+def png_chunk(kind, body):
+    return (struct.pack(">I", len(body)) + kind + body +
+            struct.pack(">I", zlib.crc32(kind + body)))
 
 
 def logo_gallery(site):
@@ -675,6 +754,64 @@ def palette_table(site):
 </div>""" % "\n".join(rows)
 
 
+def rgb(color):
+    """The red, green and blue of a color such as #0e1116 or #fff."""
+    digits = color.lstrip("#")
+    if len(digits) == 3:
+        digits = "".join(2 * digit for digit in digits)
+    if not re.fullmatch(r"[0-9a-fA-F]{6}", digits):
+        die("static/style.css: %s is not a color like #0e1116" % color)
+    return bytes.fromhex(digits)
+
+
+def build_card(site):
+    """Write the image of a link preview and return its width and its
+    height.
+
+    A preview takes a PNG or a JPEG file and puts it on a background of
+    its own, light or dark, and on one of the two a logo with its
+    transparent background does not show. So the image is the logo at
+    the size of its PNG file, in the middle of the background of the
+    dark theme. The logo takes three quarters of the width, and the
+    sides are 1200 to 630, which is what the previews show in full."""
+    css = (HERE / "static" / "style.css").read_text(encoding="utf-8")
+    dark = themes(css)[1]
+    if "bg" not in dark:
+        die("static/style.css: no --bg for the dark theme")
+    back = rgb(dark["bg"])
+
+    logo = site.source(CARD_LOGO)
+    width, height, rows = png_rows(logo)
+    wide = width * 4 // 3
+    high = wide * 630 // 1200
+    if height > high:
+        die("%s: %d × %d pixels is too tall for the image of a link "
+            "preview" % (logo, width, height))
+    left, top = (wide - width) // 2, (high - height) // 2
+
+    # A row of the image starts with the byte for a row that is stored
+    # as it is.
+    blank, lines = b"\0" + back * wide, []
+    for y in range(high):
+        row = rows[y - top] if top <= y < top + height else b""
+        line = bytearray(blank)
+        for x, opacity in enumerate(row[3::4]):
+            if opacity:
+                at = 1 + 3 * (left + x)
+                for c in range(3):
+                    line[at + c] = (row[4 * x + c] * opacity +
+                                    back[c] * (255 - opacity) + 127) // 255
+        lines.append(line)
+
+    (site.out / CARD).write_bytes(
+        PNG +
+        png_chunk(b"IHDR", struct.pack(">IIBBBBB", wide, high, 8, 2, 0, 0, 0)) +
+        png_chunk(b"sRGB", b"\0") +
+        png_chunk(b"IDAT", zlib.compress(b"".join(lines), 9)) +
+        png_chunk(b"IEND", b""))
+    return wide, high
+
+
 def build_content(site, news, media):
     """The pages of content/, with the lists the build keeps for them."""
     values = {
@@ -714,6 +851,7 @@ def main():
     for source, name in ASSETS.items():
         shutil.copyfile(site.source(source), args.out / name)
 
+    site.card = build_card(site)
     news = load_news()
     build_policies(site)
     build_news(site, news)

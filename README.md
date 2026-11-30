@@ -25,6 +25,7 @@ make check                  # build, then check every file and link
 | Front page, Brand, News, Media | `content/*.html`, put into `layout.html` |
 | Contributing, Governance, Maintainers, Code of conduct, Security policy | The Markdown files at the top of the shirudo repository |
 | Logos and the favicon | `Documentation/` in the shirudo repository |
+| Image of a link preview, `card.png` | Built from the logo for dark backgrounds |
 | News entries | `content/news/` |
 | Talks and articles on the Media page | `content/media/` |
 | Stylesheet | `static/style.css` |
@@ -37,6 +38,16 @@ the shirudo repository.
 The colors in `static/style.css` are those of the documentation theme.
 The Brand page lists them from that file, and the build warns when they
 differ from the theme.
+
+## Link previews
+
+A chat or a social network that is given a link to the site shows the
+title and the description of the page with an image. Every page names
+them in the Open Graph tags of `layout.html`: the title and the
+description are the fields of the page, and the image is `card.png`,
+which the build makes of the logo and the background of the dark theme.
+What a link to the front page shows is therefore the `title:` and the
+`description:` of `content/index.html`.
 
 ## Add news
 
