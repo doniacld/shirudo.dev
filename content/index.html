@@ -1,0 +1,170 @@
+---
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 2026 Authors of shirudo
+title: shirudo: a BPF-based security platform
+description: shirudo is a BPF-based security platform: Linux targets run only the BPF their operator signed, every change is measured into the TPM, and functionality ships as signed upatches that targets pull from OCI registries.
+---
+<p>shirudo is a BPF-based security platform: Linux targets
+run only the BPF their operator signed, every change is measured into the
+TPM, and functionality ships as signed upatches (“micropatches”) that
+targets pull from OCI registries.</p>
+
+<p>Users, developers and agents write upatches on top of shirudo, and
+shirudo makes sure that only signed upatches run and that every change
+is on record.</p>
+
+<ul>
+  <li><strong>Live patching for kernel and userspace.</strong> Security
+  mitigations that block vulnerable code paths. They complement
+  traditional kernel live patching with a faster rollout and bridge
+  kernel and userspace deployment cycles.</li>
+  <li><strong>System hardening.</strong> Sandboxes for containers,
+  Kubernetes Pods and LLM agents, and kernel hardening implemented as
+  upatches.</li>
+  <li><strong>Runtime security and observability.</strong> For kernel and
+  userspace applications, LLM agents included. Data is collected and
+  aggregated in BPF maps and pushed over OpenTelemetry into
+  collectors.</li>
+  <li><strong>Embedded and edge devices.</strong> Devices that are hard to
+  patch get upatches the same way servers do. shirudo runs on x86-64,
+  arm64 and riscv64 and adds little to the trusted computing base beyond
+  the kernel.</li>
+</ul>
+
+<p>shirudo is open source software. Its name is derived from Japanese
+シールド (pronounced “shee-roo-doh”) and means “shield”.</p>
+
+<p class="actions">
+  <a class="button" href="https://docs.shirudo.dev/">Documentation</a>
+  <a class="button quiet" href="https://docs.shirudo.dev/start/quickstart.html">Quickstart</a>
+  <a class="button quiet" href="https://github.com/shirudo-dev/shirudo">GitHub</a>
+</p>
+
+<section aria-labelledby="news">
+  <h2 id="news">News</h2>
+  {{ latest_news }}
+  <p class="more"><a href="news.html">All news</a></p>
+</section>
+
+<div class="index">
+  <section aria-labelledby="start">
+    <h2 id="start">Start</h2>
+    <ul>
+      <li><a href="https://docs.shirudo.dev/start/what-is-shirudo.html">What is shirudo</a></li>
+      <li><a href="https://docs.shirudo.dev/start/who-is-shirudo-for.html">Who is shirudo for</a></li>
+      <li><a href="https://docs.shirudo.dev/start/quickstart.html">Quickstart</a></li>
+      <li><a href="https://docs.shirudo.dev/start/how-it-works.html">How it works</a></li>
+      <li><a href="https://docs.shirudo.dev/start/install.html">Install shirudo</a></li>
+      <li><a href="https://docs.shirudo.dev/start/faq.html">FAQ</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="guides">
+    <h2 id="guides">Guides</h2>
+    <ul>
+      <li><a href="https://docs.shirudo.dev/start/guides/first-upatch.html">Your first upatch</a></li>
+      <li><a href="https://docs.shirudo.dev/start/guides/live-patching.html">Live patch a kernel and a JVM</a></li>
+      <li><a href="https://docs.shirudo.dev/start/guides/system-hardening.html">Sandbox Vulnerable Apache</a></li>
+      <li><a href="https://docs.shirudo.dev/start/guides/runtime-observability.html">Observe a target at runtime</a></li>
+      <li><a href="https://docs.shirudo.dev/start/guides/publish-package.html">Publish and install a package</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="labs">
+    <h2 id="labs">Labs</h2>
+    <ul>
+      <li><a href="https://labs.isovalent.com/#/lab/shirudo-getting-started">Getting Started</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="upatches">
+    <h2 id="upatches">upatches</h2>
+    <ul>
+      <li><a href="https://docs.shirudo.dev/upatches/learn/concepts.html">upatch concepts</a></li>
+      <li><a href="https://docs.shirudo.dev/upatches/learn/kernel-fix-tutorial.html">From a kernel fix to a upatch</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="operate">
+    <h2 id="operate">Operate</h2>
+    <ul>
+      <li><a href="https://docs.shirudo.dev/operate/plan/system-requirements.html">System requirements</a></li>
+      <li><a href="https://docs.shirudo.dev/operate/deploy/deployment-checklist.html">Deployment checklist</a></li>
+      <li><a href="https://docs.shirudo.dev/operate/run/read-status.html">Read shirudo status</a></li>
+      <li><a href="https://docs.shirudo.dev/operate/maintain/upgrade.html">Upgrade shirudo and the kernel</a></li>
+      <li><a href="https://docs.shirudo.dev/operate/troubleshoot/bug-report.html">Report a bug</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="security">
+    <h2 id="security">Security</h2>
+    <ul>
+      <li><a href="https://docs.shirudo.dev/security/security-model.html">Security model</a></li>
+      <li><a href="https://docs.shirudo.dev/security/threat-model.html">Threat model</a></li>
+      <li><a href="https://docs.shirudo.dev/security/cryptography.html">Cryptography</a></li>
+      <li><a href="https://docs.shirudo.dev/security/reporting.html">Report a vulnerability</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="background">
+    <h2 id="background">Background</h2>
+    <ul>
+      <li><a href="https://docs.shirudo.dev/concepts/index.html">Concepts</a></li>
+      <li><a href="https://docs.shirudo.dev/concepts/glossary.html">Glossary</a></li>
+      <li><a href="https://docs.shirudo.dev/internals/index.html">Internals</a></li>
+      <li><a href="https://docs.shirudo.dev/reference/index.html">Reference</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="contributing">
+    <h2 id="contributing">Contributing</h2>
+    <ul>
+      <li><a href="contributing.html">Contributing</a></li>
+      <li><a href="governance.html">Governance</a></li>
+      <li><a href="maintainers.html">Maintainers</a></li>
+      <li><a href="code-of-conduct.html">Code of conduct</a></li>
+      <li><a href="security.html">Security policy</a></li>
+      <li><a href="https://docs.shirudo.dev/contribute/code/develop-locally.html">Develop locally</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="project">
+    <h2 id="project">Project</h2>
+    <ul>
+      <li><a href="news.html">News</a></li>
+      <li><a href="https://github.com/shirudo-dev/shirudo/issues">Issues</a></li>
+      <li><a href="https://github.com/shirudo-dev/shirudo/releases">Releases</a></li>
+      <li><a href="brand.html">Logos</a></li>
+      <li><a href="media.html">Media</a></li>
+      <li><a href="https://shirudo.zulipchat.com">Zulip chat</a></li>
+      <li><a href="https://docs.shirudo.dev/contribute/support.html">Getting support</a></li>
+    </ul>
+  </section>
+</div>
+
+<figure>
+<pre class="term" tabindex="0" role="region" aria-label="Output of shirudo status"><span class="prompt">target#</span> shirudo status
+Host:                  quickstart
+Roles:                 target
+Status:                <span class="ok">ok</span>
+Version ID:            414d0c75238fcc31b1d60ce78b4943a8b450f49556a5cb255d62392061b87ccf
+
+Conditions:
+  TYPE               STATUS  DETAIL
+  LsmAttached        <span class="ok">OK</span>      lsm/bpf link present and pinned
+  KeyringSealed      <span class="ok">OK</span>      bpf serial 1025034781, dm-verity serial 939334546, pins match
+  ChainIntact        <span class="ok">OK</span>      live register equals the eventlog replay
+  UpatchesMeasured   <span class="ok">OK</span>      every pinned or archived upatch is in this boot's records
+  TpmMeasured        <span class="ok">OK</span>      NV index 0x01818E00 readable
+  ConfigActive       <span class="ok">OK</span>      config bb3a83a57bbd.. is active
+  XdpCovered         <span class="ok">OK</span>      every device an XDP upatch selects runs it
+
+Tamper attempts (this boot):
+  LoadNotLoader            15  program load that is not a signed loader
+  MapCreate                 1  map creation by another executable
+  BpfCommand                8  detach, update, delete or unclassified bpf() command
+  ObjGet                    1  pin, map or link opened by another executable
+
+Integrity attempts (this boot):
+  none
+
+Loaded upatches (0):
+  none
+
+Folded: keyrings, TPM measurement, assets (--show-full)
+</pre>
+<figcaption>The status report of a freshly booted test target, from the
+<a href="https://docs.shirudo.dev/start/quickstart.html">Quickstart</a>.</figcaption>
+</figure>

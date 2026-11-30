@@ -5,7 +5,8 @@ on:
     branches:
       - main
   pull_request:
-  # The page links into docs.shirudo.dev, which changes without a push here.
+  # The site links into docs.shirudo.dev and renders files of the shirudo
+  # repository, and both change without a push here.
   schedule:
     - cron: '17 6 * * 1'
   workflow_dispatch:
@@ -28,17 +29,34 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check the files and links of the page
-        run: .github/scripts/check-links.sh site
+      # The policy documents at the top of the shirudo repository, its
+      # logos, and the documentation theme whose colors the site shares.
+      - name: Check out the shirudo repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: shirudo-dev/shirudo
+          path: shirudo
+          persist-credentials: false
+          sparse-checkout: |
+            Documentation/logos
+            Documentation/_themes/shirudo
 
+      - name: Build the site
+        run: python3 build.py --shirudo shirudo --out _site
+
+      - name: Check the files and links of the site
+        run: .github/scripts/check-links.sh _site
+
+      # The weekly run deploys too, so that a change to a policy document
+      # reaches the site without a push here.
       - name: Upload the site for GitHub Pages
-        if: github.ref == 'refs/heads/main' && github.event_name != 'schedule'
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: site/
+          path: _site/
 
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule'
+    if: github.ref == 'refs/heads/main'
     needs: check
     runs-on: ubuntu-latest
     permissions:
