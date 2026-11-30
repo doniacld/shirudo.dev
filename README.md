@@ -1,8 +1,89 @@
 # shirudo.dev
 
-The landing page of [shirudo](https://github.com/shirudo-dev/shirudo),
-served at [shirudo.dev](https://shirudo.dev/). The documentation lives
-in the shirudo repository and is published at
+The website of [shirudo](https://github.com/shirudo-dev/shirudo),
+served at [shirudo.dev](https://shirudo.dev/): an index of the project,
+its policy pages, news and logos. The documentation lives in the
+shirudo repository and is published at
 [docs.shirudo.dev](https://docs.shirudo.dev/).
 
-The page is licensed under the [BSD-2-Clause License](LICENSE).
+## Build
+
+The site is static. `build.py` writes it to `_site/` and needs Python 3
+and a checkout of the shirudo repository, by default next to this one:
+
+```
+make                        # build into _site/
+make SHIRUDO=~/src/shirudo  # with the checkout somewhere else
+make serve                  # build, then serve on http://localhost:8000/
+make check                  # build, then check every file and link
+```
+
+## Where the pages come from
+
+| Page | Source |
+| --- | --- |
+| Front page, Brand, News, Media | `content/*.html`, put into `layout.html` |
+| Contributing, Governance, Maintainers, Code of conduct, Security policy | The Markdown files at the top of the shirudo repository |
+| Logos and the favicon | `Documentation/` in the shirudo repository |
+| News entries | `content/news/` |
+| Talks and articles on the Media page | `content/media/` |
+| Stylesheet | `static/style.css` |
+
+The policy pages and the logos are not copied into this repository. The
+build reads them from the shirudo checkout, and the workflow builds and
+deploys on every push to `main` and once a week, so the site follows
+the shirudo repository.
+
+The colors in `static/style.css` are those of the documentation theme.
+The Brand page lists them from that file, and the build warns when they
+differ from the theme.
+
+## Add news
+
+Every file in `content/news/` is one entry, named
+`YYYY-MM-DD-short-name.md`. It starts with its fields:
+
+```
+---
+title: The title of the entry
+date: 2026-11-30
+summary: One sentence for the list of news.
+---
+```
+
+An article published elsewhere adds `link:` with its address and
+`source:` with the name of the publisher, and has no text.
+
+An article of this site has its text after the fields, and becomes
+`news/YYYY-MM-DD-short-name.html`. The text is Markdown: headings,
+paragraphs, lists, block quotes, fenced code, links, images, emphasis
+and code spans. HTML in it is shown, not interpreted; name the file
+`.html` instead to write the text in HTML. A link to a page of the site
+starts at its root, such as `/brand.html`.
+
+## Add a talk or an article
+
+Every file in `content/media/` is one entry of the Media page, named
+like a news entry. It has fields and no text:
+
+```
+---
+title: The title of the talk or the article
+date: 2026-10-06
+kind: talk
+source: The conference or the publisher
+link: https://example.org/the-talk
+summary: One sentence about it.
+---
+```
+
+`kind:` is `talk` or `article` and decides which list the entry is in.
+A talk may add `video:` and `slides:` with the addresses of its
+recording and its slides, and may leave out `link:` when it has no page
+of its own. To keep the slides on this site, put the file into
+`static/slides/` and give its address from the root of the site, such
+as `/slides/2026-11-26-security-native-europe.pdf`.
+
+## License
+
+The site is licensed under the [BSD-2-Clause License](LICENSE).
