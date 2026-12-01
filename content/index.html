@@ -134,37 +134,15 @@ is on record.</p>
   </section>
 </div>
 
-<figure>
-<pre class="term" tabindex="0" role="region" aria-label="Output of shirudo status"><span class="prompt">target#</span> shirudo status
-Host:                  quickstart
-Roles:                 target
-Status:                <span class="ok">ok</span>
-Version ID:            414d0c75238fcc31b1d60ce78b4943a8b450f49556a5cb255d62392061b87ccf
-
-Conditions:
-  TYPE               STATUS  DETAIL
-  LsmAttached        <span class="ok">OK</span>      lsm/bpf link present and pinned
-  KeyringSealed      <span class="ok">OK</span>      bpf serial 1025034781, dm-verity serial 939334546, pins match
-  ChainIntact        <span class="ok">OK</span>      live register equals the eventlog replay
-  UpatchesMeasured   <span class="ok">OK</span>      every pinned or archived upatch is in this boot's records
-  TpmMeasured        <span class="ok">OK</span>      NV index 0x01818E00 readable
-  ConfigActive       <span class="ok">OK</span>      config bb3a83a57bbd.. is active
-  XdpCovered         <span class="ok">OK</span>      every device an XDP upatch selects runs it
-
-Tamper attempts (this boot):
-  LoadNotLoader            15  program load that is not a signed loader
-  MapCreate                 1  map creation by another executable
-  BpfCommand                8  detach, update, delete or unclassified bpf() command
-  ObjGet                    1  pin, map or link opened by another executable
-
-Integrity attempts (this boot):
-  none
-
-Loaded upatches (0):
-  none
-
-Folded: keyrings, TPM measurement, assets (--show-full)
-</pre>
-<figcaption>The status report of a freshly booted test target, from the
-<a href="https://docs.shirudo.dev/start/quickstart.html">Quickstart</a>.</figcaption>
+<figure class="demo">
+<video class="demo" controls muted loop playsinline preload="metadata"
+  width="1234" height="1048" poster="video/php2shell-app-sandbox.png"
+  aria-label="Terminal replay: the app-sandbox upatch contains a simulated PHP2Shell attack on Apache">
+  <source src="video/php2shell-app-sandbox.mp4" type="video/mp4">
+</video>
+<figcaption>The <code>app-sandbox</code> upatch refuses what a simulated
+PHP2Shell (CVE-2026-109618, CVE-2026-109619) attack on Apache does next: write
+PHP, run a command and connect out. Try the
+<a href="https://labs.isovalent.com/#/lab/shirudo-getting-started" target="_blank" rel="noopener">Getting Started with shirudo</a>
+lab.</figcaption>
 </figure>
